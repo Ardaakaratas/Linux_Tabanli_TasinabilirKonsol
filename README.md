@@ -1,48 +1,48 @@
-# Raspberry Pi Zero 2 W – Taşınabilir Gömülü Linux El Konsolu (RetroPie & SPI LCD)
+# Raspberry Pi Zero 2 W – Portable Embedded Linux Handheld Console (RetroPie & SPI LCD)
 
-Bu proje, **Raspberry Pi Zero 2 W** kartının harici monitör ve priz bağımlılığından tamamen kurtarılarak el ile lehimlenen 40-pin GPIO arayüzü, **Waveshare 1.3" SPI LCD HAT** ekran modülü, üretici sürücü kurulumu ve **5V USB powerbank** entegrasyonuyla taşınabilir bir gömülü Linux el konsoluna dönüştürülmesini kapsar.
+This project covers converting a **Raspberry Pi Zero 2 W** into a completely portable embedded Linux handheld console—independent of external monitors and wall power—by integrating a hand-soldered 40-pin GPIO interface, a **Waveshare 1.3" SPI LCD HAT** display module, official manufacturer drivers, and a **5V USB powerbank**.
 
-## Kullanılan Donanım ve Ölçüm Araçları
-- **Raspberry Pi Zero 2 W** ve alüminyum soğutucu (*heatsink*)
-- **Waveshare 1.3" LCD HAT:** 240×240 IPS panel, ST7789 sürücülü SPI ekran arayüzü, yerleşik 5 yönlü joystick ve 3 adet fiziksel buton (KEY1, KEY2, KEY3)
-- **2×20 (40-Pin) Erkek GPIO Header:** Pi Zero 2 W ile HAT modülü arasında doğrudan mekanik ve elektriksel bağlantı için
-- **5V USB Powerbank (10.000 mAh):** Micro-USB üzerinden taşınabilir güç beslemesi
-- **Ekipman:** Havya ve **UNI-T UT89XD** dijital multimetre
+## Hardware and Measurement Tools Used
+- **Raspberry Pi Zero 2 W** and aluminum heatsink
+- **Waveshare 1.3" LCD HAT:** 240×240 IPS panel, ST7789 SPI display driver, onboard 5-way joystick, and 3 physical buttons (KEY1, KEY2, KEY3)
+- **2×20 (40-Pin) Male GPIO Header:** For direct mechanical and electrical connection between the Pi Zero 2 W and the HAT module
+- **5V USB Powerbank (10,000 mAh):** Portable power supply via Micro-USB
+- **Equipment:** Soldering iron and **UNI-T UT89XD** digital multimeter
 
-## İşletim Sistemi Mimari Seçimi ve Problem Çözümü
-Taşınabilir SPI ekran entegrasyonunda farklı gömülü Linux dağıtımları test edilmiş ve teknik kısıtlara göre mimari karar verilmiştir:
-- **Batocera ve Recalbox Neden Elendi?** Salt okunur (*read-only squashfs*) kök dosya sistemi ve `apt` / `gcc` / `cmake` derleme araçlarının eksikliği nedeniyle Waveshare'in ST7789 SPI ekran sürücüsü ve `fbcp` paketi derlenip kalıcı olarak çalıştırılamadı.
-- **Donanım Doğrulama (Raspberry Pi OS):** Sorunun donanımdan mı yoksa yazılımdan mı kaynaklandığını ayırmak için Debian tabanlı Raspberry Pi OS üzerinde Waveshare sürücü ve test paketleriyle SPI iletişimi, ekran çıkışı ve GPIO buton/joystick tepkileri doğrulandı.
-- **Nihai Çözüm (RetroPie):** Debian tabanlı yazılabilir kök dosya sistemi, SSH terminal erişimi ve tam derleme araçları desteği sayesinde hem Waveshare'in resmi sürücüsü (`fbcp`) hem de GPIO kontrolcü eşlemesi kalıcı olarak kuruldu.
+## Operating System Architecture Selection and Troubleshooting
+During portable SPI display integration, multiple embedded Linux distributions were tested and the final architecture was selected based on technical constraints:
+- **Why Were Batocera and Recalbox Ruled Out?** Due to their read-only (`squashfs`) root filesystems and lack of build tools (`apt` / `gcc` / `cmake`), Waveshare's ST7789 SPI display driver and the `fbcp` package could not be compiled and persisted reliably.
+- **Hardware Verification (Raspberry Pi OS):** To isolate whether the issue was hardware- or software-related, Waveshare's driver and test packages were run on Debian-based Raspberry Pi OS, confirming proper SPI communication, display output, and GPIO button/joystick responses.
+- **Final Solution (RetroPie):** Thanks to its writable Debian-based root filesystem, SSH terminal access, and full build toolchain support, both Waveshare's official driver (`fbcp`) and the GPIO controller mappings were permanently installed and configured.
 
-## Gerçekleştirilen Teknik İşlemler
+## Technical Steps Performed
 
-**1. 40-Pin GPIO Lehimleme ve Elektriksel Doğrulama**
-- Pinsiz gelen Raspberry Pi Zero 2 W kartına 2×20 (40-pin) erkek GPIO header'ın havya ile tek tek lehimlenmesi.
-- Kartı enerjilendirmeden önce **UNI-T UT89XD** dijital multimetre ile süreklilik (*continuity*) testinin yapılması ve 3.3V, 5V ve GND hatları arasında kısa devre (*solder bridge*) olmadığının doğrulanması.
-- Alüminyum soğutucu montajı ve Waveshare 1.3" LCD HAT modülünün doğrudan 40-pin header üzerine yerleştirilmesi.
+**1. 40-Pin GPIO Soldering and Electrical Verification**
+- Individually hand-soldering a 2×20 (40-pin) male GPIO header onto the headerless Raspberry Pi Zero 2 W board.
+- Performing continuity checks with a **UNI-T UT89XD** digital multimeter prior to powering on the board to verify there were no solder bridges or short circuits across the 3.3V, 5V, and GND rails.
+- Mounting the aluminum heatsink and seating the Waveshare 1.3" LCD HAT directly onto the 40-pin header.
 
-**2. Waveshare Resmi Sürücü Kurulumu ve SPI Ekran Yapılandırması**
-- `raspi-config` üzerinden donanımsal SPI arayüzünün etkinleştirilmesi.
-- **Waveshare'in resmi web sitesi ve Wiki dokümantasyonundan** 1.3" LCD HAT (ST7789) için üretici sürücü paketinin doğrudan indirilerek sistem üzerine kurulması ve derlenmesi.
-- **`fbcp` (framebuffer copy)** aracının arka plan servisi olarak yapılandırılmasıyla RetroPie video çıkışının gerçek zamanlı olarak SPI veriyolu üzerinden 240×240 ST7789 ekrana aktarılması.
-- Ekran yönü (*rotation*), çözünürlük ölçekleme ve küçük ekranda menü okunabilirliğinin optimize edilmesi.
+**2. Official Waveshare Driver Installation and SPI Display Configuration**
+- Enabling the hardware SPI interface via `raspi-config`.
+- Downloading, compiling, and installing the official manufacturer driver package for the 1.3" LCD HAT (ST7789) directly from **Waveshare's official website and Wiki documentation**.
+- Configuring **`fbcp` (framebuffer copy)** as a background service to mirror RetroPie's primary video output in real time over the SPI bus to the 240×240 ST7789 display.
+- Tuning screen rotation, resolution scaling, and menu readability for the compact display.
 
-**3. Yerleşik Joystick ve Fiziksel Buton Entegrasyonu**
-- Waveshare HAT üzerindeki 5 yönlü joystick ve 3 fiziksel butonun (KEY1, KEY2, KEY3) bağlı olduğu GPIO pin ve pull-up ayarlarının yapılandırılması.
-- RetroPie / EmulationStation arayüzü ve oyun içi tuş eşlemelerinin (*input mapping*) test edilmesi.
+**3. Onboard Joystick and Physical Button Integration**
+- Configuring the GPIO pin assignments and pull-up settings for the 5-way joystick and 3 physical buttons (KEY1, KEY2, KEY3) on the Waveshare HAT.
+- Testing input mapping across the RetroPie / EmulationStation interface and in-game controls.
 
-**4. Taşınabilir Güç Yönetimi ve Yük Testleri**
-- Sistemin 5V USB powerbank (10.000 mAh) üzerinden micro-USB ile prizden bağımsız çalıştırılması.
-- Ekran arka ışığı, Wi-Fi ve işlemci yükü devredeyken voltaj düşümü (*undervoltage*), beklenmedik yeniden başlatma ve ısınma kontrollerinin yapılması.
+**4. Portable Power Management and Load Testing**
+- Running the system untethered via Micro-USB from a 5V USB powerbank (10,000 mAh).
+- Monitoring undervoltage warnings, unexpected reboots, and thermal behavior under combined display backlight, Wi-Fi, and CPU load.
 
-## Karşılaşılan Teknik Zorluklar ve Çözümleri
-- **Salt Okunur Dosya Sistemi Kısıtı:** Resmi SPI ekran sürücüsü derlenemediği için *read-only* dağıtımlardan Debian tabanlı RetroPie mimarisine geçildi.
-- **Lehimleme Sonrası Kısa Devre Riski:** 40 pinin tamamı güç vermeden önce multimetre ile kontrol edilerek kart korumaya alındı.
-- **SPI Ekranda Akıcı Görüntü:** Standart HDMI yerine 240×240 ST7789 SPI ekranda akıcı görüntü elde etmek için Waveshare sürücüsüyle birlikte `fbcp` framebuffer kopyalama yaklaşımı uygulandı.
+## Technical Challenges and Solutions
+- **Read-Only Filesystem Limitation:** Migrated from read-only distributions to Debian-based RetroPie when official SPI display drivers could not be compiled and persisted.
+- **Post-Soldering Short-Circuit Risk:** Verified all 40 pins with a multimeter before applying power to protect the board from damage.
+- **Smooth Video Output Over SPI:** Implemented `fbcp` framebuffer copying alongside the Waveshare driver to achieve smooth output on the 240×240 ST7789 SPI screen instead of standard HDMI.
 
-## Görseller / Demo
 
+## Demo Video
 
 https://github.com/user-attachments/assets/f0e00a64-492d-4cb4-94e0-ff385f03f1a1
 
