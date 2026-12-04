@@ -42,7 +42,7 @@ During portable SPI display integration, multiple embedded Linux distributions w
 - **Smooth Video Output Over SPI:** Implemented `fbcp` framebuffer copying alongside the Waveshare driver to achieve smooth output on the 240×240 ST7789 SPI screen instead of standard HDMI.
 
 
-## Demo Video
+## Demo 
 
 https://github.com/user-attachments/assets/f0e00a64-492d-4cb4-94e0-ff385f03f1a1
 
